@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Roleta – Camila Andrade Confeitaria</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Montserrat',sans-serif;background:#FCF9F9;color:#2A1A1C;min-height:100vh;overflow-x:hidden}
+#app{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:0 16px 48px}
+
+/* HEADER */
+.header{width:100%;max-width:460px;display:flex;flex-direction:column;align-items:center;padding:28px 0 16px}
+.logo-circle{width:100px;height:100px;border-radius:50%;border:1.5px solid #C5A059;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(110,26,36,.12),0 0 0 5px rgba(197,160,89,.08);margin-bottom:12px}
+.brand{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:#6E1A24;text-align:center;line-height:1.25}
+.slogan{font-family:'Playfair Display',serif;font-style:italic;font-size:.75rem;color:#C5A059;letter-spacing:.18em;text-transform:uppercase;margin-top:4px}
+.gold-line{width:56px;height:1.5px;background:linear-gradient(90deg,transparent,#C5A059,transparent);margin:12px auto 0}
+.badge{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,#580F1C,#6E1A24);color:#fff;font-size:.65rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:5px 13px;border-radius:20px;margin-top:10px;box-shadow:0 2px 12px rgba(110,26,36,.25)}
+
+/* CARD */
+.card{width:100%;max-width:460px;background:#fff;border-radius:22px;box-shadow:0 6px 36px rgba(110,26,36,.1);border:1px solid rgba(197,160,89,.15);overflow:hidden;margin-top:6px}
+.card-body{padding:26px 22px 22px}
+
+/* VIEWS — controlled only via JS, not CSS display */
+#formView, #rouletteView { display:block }
+
+/* FORM */
+.form-title{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:700;color:#6E1A24;text-align:center;line-height:1.3;margin-bottom:6px}
+.form-sub{font-size:.76rem;color:#8A7070;text-align:center;line-height:1.55;margin-bottom:22px;padding:0 6px}
+.form-sub strong{color:#6E1A24;font-weight:600}
+.group{margin-bottom:14px}
+.lbl{display:block;font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#6E1A24;margin-bottom:5px}
+.inp{width:100%;padding:12px 15px;border:1.5px solid #E0D5D5;border-radius:10px;font-family:'Montserrat',sans-serif;font-size:.86rem;color:#2A1A1C;background:#FCF9F9;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none}
+.inp:focus{border-color:#6E1A24;box-shadow:0 0 0 3px rgba(110,26,36,.07);background:#fff}
+.inp::placeholder{color:#C5AEAE}
+.err{color:#c0392b;font-size:.73rem;font-weight:500;margin-bottom:10px}
+.btn{width:100%;padding:14px 20px;background:linear-gradient(135deg,#6E1A24,#580F1C);color:#fff;font-family:'Montserrat',sans-serif;font-size:.86rem;font-weight:600;letter-spacing:.06em;border:none;border-radius:11px;cursor:pointer;box-shadow:0 4px 18px rgba(110,26,36,.28);transition:transform .15s,box-shadow .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(110,26,36,.36)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+/* ROULETTE */
+.wheel-wrap{display:flex;flex-direction:column;align-items:center;padding:20px 16px 18px}
+.wheel-title{font-family:'Playfair Display',serif;font-size:1.15rem;color:#6E1A24;font-weight:700;text-align:center;margin-bottom:2px}
+.wheel-sub{font-size:.7rem;color:#8A7070;text-align:center;margin-bottom:18px;letter-spacing:.04em}
+
+.roulette-container{position:relative;display:inline-block;margin-bottom:20px}
+.roulette-outer{width:300px;height:300px;position:relative}
+.roulette-ring{position:absolute;top:-9px;left:-9px;right:-9px;bottom:-9px;border-radius:50%;border:2.5px solid #C5A059;box-shadow:0 0 0 4px rgba(197,160,89,.1),0 6px 28px rgba(110,26,36,.16);pointer-events:none;z-index:2}
+.roulette-hub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;background:radial-gradient(circle,#D4B06A,#C5A059);border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.18);z-index:4;display:flex;align-items:center;justify-content:center;font-size:1rem}
+.roulette-pointer{position:absolute;top:-20px;left:50%;transform:translateX(-50%);z-index:10;filter:drop-shadow(0 3px 5px rgba(110,26,36,.4))}
+canvas{display:block;border-radius:50%;position:relative;z-index:1}
+
+.blurred-wrap{display:flex;justify-content:center;margin-bottom:18px}
+.blurred{filter:blur(5px);opacity:.3;pointer-events:none}
+
+.hint{text-align:center;font-size:.69rem;color:#8A7070;margin-top:8px;letter-spacing:.05em}
+
+/* BACK BUTTON */
+.back-btn{display:block;width:100%;margin-top:16px;padding:8px 0;font-size:.71rem;color:#A08888;background:none;border:none;cursor:pointer;font-family:'Montserrat',sans-serif;letter-spacing:.05em;transition:color .2s;text-align:center}
+.back-btn:hover{color:#6E1A24}
+
+/* PRIZE MODAL */
+.overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(42,26,28,.6);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:#fff;border-radius:22px;padding:32px 24px 26px;width:100%;max-width:370px;box-shadow:0 20px 70px rgba(42,26,28,.3),0 0 0 1.5px rgba(197,160,89,.22);text-align:center}
+.modal-icon{font-size:2.4rem;display:block;margin-bottom:8px}
+.modal-title{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:#6E1A24;line-height:1.3;margin-bottom:4px}
+.modal-subtitle{font-family:'Playfair Display',serif;font-style:italic;font-size:.95rem;color:#8A7070;margin-bottom:14px}
+.modal-divider{width:48px;height:1.5px;background:linear-gradient(90deg,transparent,#C5A059,transparent);margin:0 auto 16px}
+.prize-label{font-size:.67rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#C5A059;margin-bottom:10px}
+.prize-box{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:#580F1C;padding:14px 16px;background:#FCF9F9;border-radius:13px;border:1.5px solid rgba(197,160,89,.22);margin-bottom:20px;line-height:1.5}
+.prize-sub{font-size:.82rem;font-weight:400;opacity:.7;font-family:'Montserrat',sans-serif;display:block}
+.wa-btn{display:block;padding:14px 20px;background:linear-gradient(135deg,#6E1A24,#580F1C);color:#fff;font-family:'Montserrat',sans-serif;font-size:.86rem;font-weight:600;letter-spacing:.06em;text-decoration:none;border-radius:11px;box-shadow:0 4px 18px rgba(110,26,36,.28);text-align:center}
+
+/* CONFIRM MODAL */
+.confirm-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(42,26,28,.7);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.confirm-box{background:#fff;border-radius:18px;padding:28px 22px 22px;width:100%;max-width:340px;box-shadow:0 16px 60px rgba(42,26,28,.35);text-align:center}
+.confirm-icon{font-size:2rem;margin-bottom:10px}
+.confirm-text{font-size:.84rem;color:#2A1A1C;line-height:1.6;margin-bottom:20px}
+.confirm-text strong{color:#6E1A24;font-weight:600}
+.confirm-btns{display:flex;gap:10px}
+.confirm-btn-ok{flex:1;padding:12px;background:linear-gradient(135deg,#6E1A24,#580F1C);color:#fff;border:none;border-radius:10px;font-family:'Montserrat',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer}
+.confirm-btn-cancel{flex:1;padding:12px;background:#F5F0F0;color:#6E1A24;border:1.5px solid #E0D0D0;border-radius:10px;font-family:'Montserrat',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer}
+
+/* CONFETTI */
+.confetti-p{position:fixed;border-radius:2px;pointer-events:none;z-index:300}
+@keyframes confettiFall{0%{opacity:1;transform:translateY(-10px) rotate(0deg)}100%{opacity:0;transform:translateY(210px) rotate(720deg)}}
+@keyframes bounceIcon{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.bounce{animation:bounceIcon 1.6s ease-in-out infinite}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo-circle">
+      <svg width="68" height="68" viewBox="0 0 80 80" fill="none">
+        <rect x="14" y="42" width="52" height="15" rx="5" fill="#6E1A24"/>
+        <ellipse cx="40" cy="57" rx="26" ry="7" fill="#580F1C" opacity=".4"/>
+        <rect x="20" y="29" width="40" height="13" rx="4" fill="#8B2535"/>
+        <rect x="27" y="18" width="26" height="11" rx="3" fill="#A33040"/>
+        <path d="M27 29 Q31 36 35 29 Q39 36 43 29 Q47 36 51 29 Q53 36 54 29" stroke="#FFF5F3" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path d="M20 42 Q25 49 30 42 Q35 49 40 42 Q45 49 50 42 Q55 49 60 42" stroke="#FFF5F3" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <rect x="37" y="10" width="6" height="9" rx="3" fill="#C5A059"/>
+        <ellipse cx="40" cy="10" rx="2.5" ry="3" fill="#FFE066" opacity=".9"/>
+        <path d="M40 6 Q42 9 40 11 Q38 9 40 6Z" fill="#FFA533"/>
+        <text x="11" y="22" font-size="8" fill="#C5A059" opacity=".7">✦</text>
+        <text x="58" y="24" font-size="7" fill="#C5A059" opacity=".6">✦</text>
+      </svg>
+    </div>
+    <div class="brand">Camila Andrade<br/>Confeitaria</div>
+    <div class="slogan">Amor aos Detalhes</div>
+    <div class="gold-line"></div>
+    <div class="badge">✦ Benefícios Exclusivos · Março 2025</div>
+  </div>
+
+  <!-- CARD -->
+  <div class="card">
+
+    <!-- FORM VIEW -->
+    <div id="formView" class="card-body">
+      <h1 class="form-title">Gire a Roleta &amp;<br/>Ganhe um Prêmio</h1>
+      <p class="form-sub">Preencha seus dados para liberar a roleta e concorrer a <strong>benefícios exclusivos</strong> válidos até março!</p>
+
+      <div class="blurred-wrap">
+        <div class="blurred">
+          <div class="roulette-container">
+            <div class="roulette-outer">
+              <div class="roulette-ring"></div>
+              <canvas id="previewCanvas" width="300" height="300"></canvas>
+              <div class="roulette-hub">🎰</div>
+              <div class="roulette-pointer">
+                <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
+                  <path d="M15 2 L25 22 L15 17 L5 22 Z" fill="#6E1A24" stroke="#C5A059" stroke-width="1.5"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="group">
+        <label class="lbl">Seu Nome</label>
+        <input class="inp" type="text" id="inputName" placeholder="Como devemos te chamar?"/>
+      </div>
+      <div class="group">
+        <label class="lbl">WhatsApp</label>
+        <input class="inp" type="tel" id="inputPhone" placeholder="(11) 99999-9999"/>
+      </div>
+      <p class="err" id="formErr" style="display:none"></p>
+      <button class="btn" id="btnUnlock">🎰 Liberar Minha Roleta</button>
+      <button class="back-btn" onclick="askReset()">🔄 Voltar ao início</button>
+    </div>
+
+    <!-- ROULETTE VIEW -->
+    <div id="rouletteView" class="wheel-wrap" style="display:none">
+      <h2 class="wheel-title" id="wheelGreeting">Sua vez! 🎉</h2>
+      <p class="wheel-sub">Toque no botão e descubra seu prêmio</p>
+
+      <div class="roulette-container">
+        <div class="roulette-outer">
+          <div class="roulette-ring"></div>
+          <canvas id="wheelCanvas" width="300" height="300"></canvas>
+          <div class="roulette-hub">✨</div>
+          <div class="roulette-pointer">
+            <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
+              <path d="M15 2 L25 22 L15 17 L5 22 Z" fill="#6E1A24" stroke="#C5A059" stroke-width="1.5"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn" id="btnSpin" onclick="spin()">🎰 Girar a Roleta</button>
+      <p class="hint" id="spinHint">Você tem 1 giro disponível</p>
+      <button class="back-btn" onclick="askReset()">🔄 Voltar ao início</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- PRIZE MODAL -->
+<div class="overlay" id="prizeModal" style="display:none">
+  <div class="modal">
+    <span class="modal-icon bounce">🏆</span>
+    <h2 class="modal-title" id="modalTitle">Parabéns!</h2>
+    <p class="modal-subtitle">Você ganhou!</p>
+    <div class="modal-divider"></div>
+    <p class="prize-label">Seu prêmio exclusivo</p>
+    <div class="prize-box" id="modalPrize"></div>
+    <a href="#" class="wa-btn" id="waBtn" target="_blank" rel="noopener noreferrer">📲 Resgatar no WhatsApp</a>
+    <button class="back-btn" onclick="askReset()">🔄 Voltar ao início</button>
+  </div>
+</div>
+
+<!-- CUSTOM CONFIRM MODAL -->
+<div class="confirm-overlay" id="confirmModal" style="display:none">
+  <div class="confirm-box">
+    <div class="confirm-icon">⚠️</div>
+    <p class="confirm-text">
+      <strong>Atenção!</strong><br/><br/>
+      Estou ciente que somente o <strong>primeiro prêmio é válido</strong>, independente da quantidade de vezes que rodar a roleta.
+    </p>
+    <div class="confirm-btns">
+      <button class="confirm-btn-cancel" onclick="closeConfirm()">Cancelar</button>
+      <button class="confirm-btn-ok" onclick="doReset()">Entendi, voltar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var PRIZES = [
+  {label:"Frete Grátis",       sub:"sem valor mínimo",        emoji:"🚚"},
+  {label:"R$ 15 OFF",          sub:"no delivery",             emoji:"💸"},
+  {label:"Bolo de Pote",       sub:"1 unidade grátis",        emoji:"🍮"},
+  {label:"Fatia Supreme",      sub:"1 fatia especial",        emoji:"🎂"},
+  {label:"Brigadeiro",         sub:"1 unidade artesanal",     emoji:"🍫"},
+  {label:"10% OFF",            sub:"em ovos de Páscoa",       emoji:"🥚"},
+  {label:"R$ 50",              sub:"p/ feiras gastronômicas", emoji:"🌟"}
+];
+var N = 7;
+var SLICE = 360 / N;
+var FILLS = ["#6E1A24","#FAF3F3","#6E1A24","#FAF3F3","#6E1A24","#FAF3F3","#6E1A24"];
+var TXTS  = ["#F5E8E0","#6E1A24","#F5E8E0","#6E1A24","#F5E8E0","#6E1A24","#F5E8E0"];
+var WA = "5511945908134";
+
+var userName = "";
+var totalRot = 0;
+var spinning = false;
+
+// ── DRAW WHEEL ───────────────────────────────────────────
+function drawWheel(id, rot) {
+  var c = document.getElementById(id);
+  if (!c) return;
+  var ctx = c.getContext("2d");
+  var sz = c.width, cx = sz/2, cy = sz/2, r = sz/2 - 2;
+  ctx.clearRect(0, 0, sz, sz);
+  for (var i = 0; i < N; i++) {
+    var a1 = ((i * SLICE) - 90 + rot) * Math.PI / 180;
+    var a2 = (((i+1) * SLICE) - 90 + rot) * Math.PI / 180;
+    // Slice fill
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, a1, a2);
+    ctx.closePath();
+    ctx.fillStyle = FILLS[i];
+    ctx.fill();
+    ctx.strokeStyle = "rgba(197,160,89,0.3)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    // Text
+    var mid = (a1 + a2) / 2;
+    var tx = cx + r * 0.62 * Math.cos(mid);
+    var ty = cy + r * 0.62 * Math.sin(mid);
+    ctx.save();
+    ctx.translate(tx, ty);
+    ctx.rotate(mid + Math.PI / 2);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = (sz * 0.07) + "px serif";
+    ctx.fillText(PRIZES[i].emoji, 0, -sz * 0.054);
+    ctx.font = "700 " + (sz * 0.051) + "px Montserrat,sans-serif";
+    ctx.fillStyle = TXTS[i];
+    ctx.fillText(PRIZES[i].label, 0, sz * 0.010);
+    ctx.font = "400 " + (sz * 0.038) + "px Montserrat,sans-serif";
+    ctx.globalAlpha = 0.75;
+    ctx.fillText(PRIZES[i].sub, 0, sz * 0.062);
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+  // Outer ring
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.strokeStyle = "#C5A059";
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  // Center hub bg
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.13, 0, Math.PI * 2);
+  ctx.fillStyle = "#C5A059";
+  ctx.fill();
+}
+
+// ── CONFETTI ─────────────────────────────────────────────
+function launchConfetti() {
+  var colors = ["#C5A059","#6E1A24","#F5D6C0","#FAFAFA","#8B2535","#fff"];
+  for (var i = 0; i < 28; i++) {
+    (function() {
+      var el = document.createElement("div");
+      el.className = "confetti-p";
+      var sz = 5 + Math.random() * 7;
+      var delay = (Math.random() * 0.9).toFixed(2);
+      el.style.cssText = [
+        "left:" + (Math.random() * 100) + "vw",
+        "top:-10px",
+        "width:" + sz + "px",
+        "height:" + sz + "px",
+        "background:" + colors[Math.floor(Math.random() * colors.length)],
+        "transform:rotate(" + Math.floor(Math.random()*360) + "deg)",
+        "animation:confettiFall 1.9s " + delay + "s ease-in forwards"
+      ].join(";");
+      document.body.appendChild(el);
+      setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 2900);
+    })();
+  }
+}
+
+// ── SPIN ─────────────────────────────────────────────────
+function spin() {
+  if (spinning) return;
+  spinning = true;
+  var btnSpin = document.getElementById("btnSpin");
+  var hint = document.getElementById("spinHint");
+  btnSpin.disabled = true;
+  btnSpin.textContent = "⏳ Girando...";
+  hint.style.display = "none";
+
+  var idx = Math.floor(Math.random() * N);
+  var sliceCenter = idx * SLICE + SLICE / 2;
+  var targetOffset = 360 - sliceCenter;
+  var totalAdd = (5 * 360) + targetOffset + (Math.random() * 8 - 4);
+  var startRot = totalRot;
+  totalRot += totalAdd;
+  var endRot = totalRot;
+  var duration = 4000;
+  var startTime = null;
+
+  function easeOut(t) { return 1 - Math.pow(1 - t, 4); }
+
+  function frame(ts) {
+    if (!startTime) startTime = ts;
+    var elapsed = ts - startTime;
+    var t = elapsed / duration;
+    if (t > 1) t = 1;
+    var cur = startRot + (endRot - startRot) * easeOut(t);
+    drawWheel("wheelCanvas", cur % 360);
+    if (t < 1) {
+      requestAnimationFrame(frame);
+    } else {
+      spinning = false;
+      setTimeout(function() { showResult(idx); }, 200);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+// ── SHOW RESULT ──────────────────────────────────────────
+function showResult(idx) {
+  var p = PRIZES[idx];
+  var first = userName.split(" ")[0];
+  document.getElementById("modalTitle").textContent = "Parabéns, " + first + "!";
+  document.getElementById("modalPrize").innerHTML =
+    "<span style='font-size:1.8rem'>" + p.emoji + "</span><br/>" +
+    p.label +
+    "<span class='prize-sub'>" + p.sub + "</span>";
+  var msg = encodeURIComponent(
+    "Olá! Me chamo " + userName +
+    ". Girei a roleta da Camila Andrade Confeitaria e ganhei: " +
+    p.emoji + " " + p.label + " – " + p.sub +
+    ". Como faço para resgatar?"
+  );
+  document.getElementById("waBtn").href = "https://wa.me/" + WA + "?text=" + msg;
+  document.getElementById("prizeModal").style.display = "flex";
+  launchConfetti();
+}
+
+// ── CONFIRM / RESET ──────────────────────────────────────
+function askReset() {
+  document.getElementById("confirmModal").style.display = "flex";
+}
+
+function closeConfirm() {
+  document.getElementById("confirmModal").style.display = "none";
+}
+
+function doReset() {
+  // Close confirm
+  document.getElementById("confirmModal").style.display = "none";
+  // Reset state
+  userName = "";
+  totalRot = 0;
+  spinning = false;
+  // Clear inputs
+  document.getElementById("inputName").value = "";
+  document.getElementById("inputPhone").value = "";
+  document.getElementById("formErr").style.display = "none";
+  // Reset spin button
+  var btnSpin = document.getElementById("btnSpin");
+  btnSpin.disabled = false;
+  btnSpin.textContent = "🎰 Girar a Roleta";
+  document.getElementById("spinHint").style.display = "block";
+  // Redraw wheel at 0
+  drawWheel("wheelCanvas", 0);
+  // Switch views
+  document.getElementById("prizeModal").style.display = "none";
+  document.getElementById("rouletteView").style.display = "none";
+  document.getElementById("formView").style.display = "block";
+}
+
+// ── FORM SUBMIT ──────────────────────────────────────────
+document.getElementById("btnUnlock").addEventListener("click", function() {
+  var name = document.getElementById("inputName").value.trim();
+  var phone = document.getElementById("inputPhone").value.trim();
+  var errEl = document.getElementById("formErr");
+  if (!name) {
+    errEl.textContent = "Por favor, insira seu nome.";
+    errEl.style.display = "block";
+    return;
+  }
+  if (!phone || phone.replace(/\D/g, "").length < 10) {
+    errEl.textContent = "Insira um WhatsApp válido com DDD (ex: 11 99999-9999).";
+    errEl.style.display = "block";
+    return;
+  }
+  errEl.style.display = "none";
+  userName = name;
+  document.getElementById("wheelGreeting").textContent = "Sua vez, " + name.split(" ")[0] + "! 🎉";
+  document.getElementById("formView").style.display = "none";
+  document.getElementById("rouletteView").style.display = "flex";
+  drawWheel("wheelCanvas", 0);
+});
+
+// ── INIT ─────────────────────────────────────────────────
+drawWheel("previewCanvas", 0);
+drawWheel("wheelCanvas", 0);
+</script>
+</body>
+</html>
